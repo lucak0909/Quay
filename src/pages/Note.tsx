@@ -196,7 +196,15 @@ function NoteView({ note }: { note: NoteRow }) {
         </div>
       </div>
 
-      <div className={`glass rounded-[32px] py-7 pr-6 sm:py-9 sm:pr-10 ${bullets ? 'note-bullets pl-12 sm:pl-14' : 'pl-8 sm:pl-10'}`}>
+      {/* On big windows the sheet fills the height, and clicking the empty space below the text continues the note. */}
+      <div
+        onMouseDown={(e) => {
+          if (e.target !== e.currentTarget || !editor) return
+          e.preventDefault()
+          editor.commands.focus('end')
+        }}
+        className={`glass rounded-[32px] py-7 pr-6 sm:py-9 sm:pr-10 lg:min-h-[calc(100vh-7.5rem)] lg:pr-14 ${bullets ? 'note-bullets pl-12 sm:pl-14 lg:pl-16' : 'pl-8 sm:pl-10 lg:pl-14'}`}
+      >
         <input
           ref={titleRef}
           aria-label="Title"

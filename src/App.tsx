@@ -1,55 +1,65 @@
-import type { ReactNode } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, matchPath, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useMonthSpend } from './cost/ledger'
+import { SidebarIcon } from './components/icons'
+import { navItems } from './components/nav'
+import Sidebar from './components/Sidebar'
 import UpdateBanner from './components/UpdateBanner'
 import { formatUsd } from './cost/pricing'
 
-const icon = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {d}
-  </svg>
-)
+const SIDEBAR_KEY = 'quay:sidebar'
+// Pages that use the extra room on wide windows. Forms and studying stay a comfortable reading width.
+const WIDE_PAGES = ['/', '/decks', '/decks/:id', '/notes/:id']
 
-const navItems = [
-  { to: '/', label: 'Home', short: 'Home', icon: icon(<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />) },
-  {
-    to: '/generate',
-    label: 'Make cards',
-    short: 'Make',
-    icon: icon(<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9zM18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />),
-  },
-  { to: '/decks', label: 'Library', short: 'Library', icon: icon(<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />) },
-  {
-    to: '/help',
-    label: 'Help',
-    short: 'Help',
-    icon: icon(
-      <>
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.4M12 16.6v.1" />
-      </>,
-    ),
-  },
-  {
-    to: '/settings',
-    label: 'Settings',
-    short: 'Settings',
-    icon: icon(
-      <>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.1-1.2L14.2 3h-4.4l-.4 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.1 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2.1-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z" />
-      </>,
-    ),
-  },
-]
+function readSidebar() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) !== 'hidden'
+  } catch {
+    return true
+  }
+}
 
 export default function App() {
   const spent = useMonthSpend()
+  const { pathname } = useLocation()
+  const wide = WIDE_PAGES.some((pattern) => matchPath(pattern, pathname))
+  const [sidebar, setSidebar] = useState(readSidebar)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, sidebar ? 'shown' : 'hidden')
+    } catch {
+      // Not critical.
+    }
+  }, [sidebar])
+
+  // Ctrl+\ shows or hides the sidebar, as in many note apps.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        e.preventDefault()
+        setSidebar((s) => !s)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
     <div className="min-h-screen">
-      <header className="scroll-edge-top sticky top-0 z-30 px-3 pt-3">
-        <nav className="glass glass-blur mx-auto flex max-w-4xl items-center gap-1 rounded-full py-1.5 pl-2 pr-1.5">
+      {sidebar && <Sidebar spent={spent} onHide={() => setSidebar(false)} />}
+
+      <header className={`scroll-edge-top sticky top-0 z-30 px-3 pt-3 ${sidebar ? 'lg:hidden' : ''}`}>
+        <nav className={`glass glass-blur mx-auto flex items-center gap-1 rounded-full py-1.5 pl-2 pr-1.5 ${wide ? 'max-w-4xl lg:max-w-7xl' : 'max-w-4xl'}`}>
+          <button
+            type="button"
+            onClick={() => setSidebar(true)}
+            aria-label="Show sidebar"
+            title="Show sidebar (Ctrl+\)"
+            className="hidden rounded-full p-2 text-slate-500 transition hover:bg-white/60 hover:text-slate-900 lg:block dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+          >
+            <SidebarIcon />
+          </button>
           <Link to="/" className="mr-2 flex items-center gap-2 rounded-full py-1 pl-1 pr-2 text-[15px] font-bold tracking-tight">
             <img src="/favicon.svg" alt="" className="h-7 w-7 drop-shadow-sm" />
             Quay
@@ -86,9 +96,13 @@ export default function App() {
 
       <UpdateBanner />
 
-      <main className="mx-auto max-w-4xl px-4 pb-32 pt-8 sm:pb-16">
-        <Outlet />
-      </main>
+      <div className={sidebar ? 'lg:pl-[276px]' : ''}>
+        <main
+          className={`mx-auto px-4 pb-32 pt-8 sm:pb-16 lg:px-8 ${sidebar ? 'lg:pt-6' : ''} ${wide ? 'max-w-4xl lg:max-w-7xl' : 'max-w-4xl'}`}
+        >
+          <Outlet />
+        </main>
+      </div>
 
       {/* Phones: a floating tab bar at the bottom, like iOS. */}
       <div className="scroll-edge-bottom fixed inset-x-0 bottom-0 z-30 px-3 pb-3 sm:hidden">

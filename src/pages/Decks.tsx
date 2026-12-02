@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Dialog from '../components/Dialog'
 import Menu from '../components/Menu'
 import MoveDialog, { FolderIcon } from '../components/MoveDialog'
+import { DeckIcon, NoteIcon } from '../components/icons'
 import { db, type Folder, type Note } from '../db'
 import {
   createFolder,
@@ -564,23 +565,5 @@ function SearchResults({ query, folders, notes, decks }: { query: string; folder
         </li>
       ))}
     </ul>
-  )
-}
-
-function NoteIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400">
-      <path d="M5.5 2.75h6l3.75 3.75v10a.75.75 0 0 1-.75.75h-9a.75.75 0 0 1-.75-.75V3.5a.75.75 0 0 1 .75-.75z" className="fill-none stroke-current" strokeWidth="1.5" />
-      <path d="M7.5 10h5M7.5 13h5" className="fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function DeckIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400">
-      <rect x="5" y="3" width="11" height="13" rx="1.5" className="fill-none stroke-current" strokeWidth="1.5" />
-      <path d="M3.5 6v10.5A1.5 1.5 0 0 0 5 18h8" className="fill-none stroke-current" strokeWidth="1.5" />
-    </svg>
   )
 }
