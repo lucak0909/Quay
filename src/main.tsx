@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import App from './App.tsx'
 import { isDesktop, openExternalLinksInBrowser } from './desktop'
+import { cleanUpFiles } from './notes/files'
 import './index.css'
 import Cram from './pages/Cram'
 import DeckView from './pages/DeckView'
@@ -38,6 +39,9 @@ openExternalLinksInBrowser()
 // In a browser, ask for storage that isn't cleared automatically when space runs low.
 // (The desktop app keeps its data in its own folder, so it doesn't need this.)
 if (!isDesktop) navigator.storage?.persist?.().catch(() => {})
+
+// Tidy away images that no note uses any more, once the app has settled.
+window.setTimeout(() => cleanUpFiles().catch(() => {}), 10_000)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

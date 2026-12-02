@@ -1,11 +1,12 @@
 import { Extension, type Editor, type Range } from '@tiptap/core'
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion'
+import { pickImages } from './image'
 import { insertEquation } from './math'
 
 // Typing "/" opens a menu of blocks to insert, so formatting is discoverable
 // without knowing the Markdown shortcuts (which still work and are shown as hints).
 
-export type SlashIcon = 'text' | 'h1' | 'h2' | 'h3' | 'bullet' | 'numbered' | 'check' | 'quote' | 'table' | 'code' | 'divider' | 'math'
+export type SlashIcon = 'text' | 'h1' | 'h2' | 'h3' | 'bullet' | 'numbered' | 'check' | 'quote' | 'table' | 'code' | 'divider' | 'math' | 'image'
 
 export interface SlashItem {
   title: string
@@ -51,6 +52,15 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: '',
     keywords: 'grid columns rows',
     run: (e, r) => chain(e, r).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+  },
+  {
+    title: 'Image',
+    description: 'A picture from your computer (or paste one)',
+    group: 'Insert',
+    icon: 'image',
+    hint: '',
+    keywords: 'picture photo screenshot diagram img',
+    run: (e, r) => pickImages(e, r),
   },
   {
     title: 'Equation',

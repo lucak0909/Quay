@@ -49,6 +49,18 @@ export interface Note {
   updatedAt: number
 }
 
+// A file kept inside a note (an image for now), stored on this device only.
+export interface NoteFile {
+  id: string
+  type: string
+  name: string
+  size: number
+  width?: number
+  height?: number
+  data: Blob
+  createdAt: number
+}
+
 export interface Card {
   id: string
   deckId: string
@@ -93,6 +105,7 @@ export const db = new Dexie('studykey') as Dexie & {
   reviews: EntityTable<ReviewLog, 'id'>
   folders: EntityTable<Folder, 'id'>
   notes: EntityTable<Note, 'id'>
+  files: EntityTable<NoteFile, 'id'>
 }
 
 db.version(1).stores({
@@ -127,4 +140,8 @@ db.version(4).stores({
 
 db.version(5).stores({
   notes: 'id, folderId, updatedAt',
+})
+
+db.version(6).stores({
+  files: 'id, createdAt',
 })

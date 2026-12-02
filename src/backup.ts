@@ -1,14 +1,30 @@
-import { db } from './db'
+import { db, type NoteFile } from './db'
 
-// A backup is one JSON file with everything in the student's library. AI keys are left out on purpose:
-// backup files get copied around (USB sticks, cloud folders, emails), and a key in one could be misused.
+async function toBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(binary)
+}
 
-const TABLES = ['folders', 'notes', 'decks', 'cards', 'reviews', 'spend', 'appSettings'] as const
+function fromBase64(text: string, type: string): Blob {
+  const binary = atob(text)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new Blob([bytes], { type })
+}
+
+// A backup is one JSON file with everything in the student's library, including the images in notes.
+// AI keys are left out on purpose: backup files get copied around (USB sticks, cloud folders, emails),
+// and a key in one could be misused.
+
+const TABLES = ['folders', 'notes', 'decks', 'cards', 'reviews', 'spend', 'appSettings', 'files'] as const
 type TableName = (typeof TABLES)[number]
 // Settings that only make sense on this device right now.
 const SKIP_SETTINGS = new Set(['generateDraft'])
 
-export const BACKUP_FORMAT = 1
+// 2: adds the images in notes ("files", with each image as base64 text).
+export const BACKUP_FORMAT = 2
 
 export interface Backup {
   app: 'quay'
@@ -24,6 +40,7 @@ export async function createBackup(appVersion: string, now = Date.now()): Promis
     for (const name of TABLES) tables[name] = await db.table(name).toArray()
   })
   tables.appSettings = (tables.appSettings as { key: string }[]).filter((s) => !SKIP_SETTINGS.has(s.key))
+  tables.files = await Promise.all((tables.files as NoteFile[]).map(async (f) => ({ ...f, data: await toBase64(f.data) })))
   return { app: 'quay', format: BACKUP_FORMAT, appVersion, exportedAt: now, tables }
 }
 
@@ -33,6 +50,7 @@ export interface BackupSummary {
   decks: number
   cards: number
   folders: number
+  images: number
 }
 
 // Check a file really is a Quay backup before anything is replaced.
@@ -55,12 +73,18 @@ export function readBackup(text: string): { backup: Backup; summary: BackupSumma
   const count = (name: TableName) => ((b.tables as Record<string, unknown[]>)[name] ?? []).length
   return {
     backup: b as Backup,
-    summary: { exportedAt: b.exportedAt ?? 0, notes: count('notes'), decks: count('decks'), cards: count('cards'), folders: count('folders') },
+    summary: { exportedAt: b.exportedAt ?? 0, notes: count('notes'), decks: count('decks'), cards: count('cards'), folders: count('folders'), images: count('files') },
   }
 }
 
 // Replace the library on this device with the backup, all at once. The AI account (key) is kept.
 export async function restoreBackup(backup: Backup): Promise<void> {
+  // Turn images back into files first: the database step below must not wait on anything else.
+  const files = ((backup.tables.files ?? []) as (Omit<NoteFile, 'data'> & { data: string })[]).map((f) => ({
+    ...f,
+    data: fromBase64(f.data, f.type),
+  }))
+  backup = { ...backup, tables: { ...backup.tables, files } }
   await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
     for (const name of TABLES) {
       const rows = (backup.tables[name] ?? []) as Record<string, unknown>[]

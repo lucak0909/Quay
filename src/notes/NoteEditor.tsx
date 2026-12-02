@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import EquationEditor from './EquationEditor'
 import { EditorIcons, SLASH_ICONS } from './icons'
 import { NoteCodeBlock } from './codeBlock'
+import { NoteImage } from './image'
 import { insertEquation, NoteMath, registerEquationEditor } from './math'
 import { Outline, zoomInfo } from './outline'
 import { SlashCommands, type SlashItem, type SlashState } from './slash'
@@ -41,6 +42,21 @@ export default function NoteEditor({
   const [slash, setSlash] = useState<SlashState | null>(null)
   // Position of the equation being edited, if any.
   const [equation, setEquation] = useState<number | null>(null)
+  // A short message, e.g. when an image can't be added.
+  const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    let timer: number | undefined
+    const show = (e: Event) => {
+      setNotice((e as CustomEvent<string>).detail)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setNotice(null), 5000)
+    }
+    window.addEventListener('quay:notice', show)
+    return () => {
+      window.removeEventListener('quay:notice', show)
+      window.clearTimeout(timer)
+    }
+  }, [])
   // Plain holders the editor's extensions read from (created once; not React state).
   const [live] = useState(() => {
     const holder = {
@@ -76,6 +92,7 @@ export default function NoteEditor({
       Highlight,
       NoteMath,
       NoteCodeBlock,
+      NoteImage,
       TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
       Outline.configure({ bulletsOn: () => live.holder.bullets }),
       SlashCommands.configure({ onState: setSlash, onKey: (event) => live.holder.slashKey?.(event) ?? false }),
@@ -124,6 +141,11 @@ export default function NoteEditor({
       {editor && <FormatBar editor={editor} bullets={bullets} />}
       {editor && <TableBar editor={editor} />}
       {slash && <SlashMenu key={slash.query} state={slash} register={live.register} />}
+      {notice && (
+        <div role="status" className="glass-thick fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl px-4 py-2.5 text-sm shadow-xl sm:bottom-6">
+          {notice}
+        </div>
+      )}
       {editor && equation !== null && <EquationEditor key={equation} editor={editor} pos={equation} onClose={() => setEquation(null)} />}
     </>
   )
