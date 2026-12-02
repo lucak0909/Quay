@@ -33,7 +33,7 @@ describe('backup and restore', () => {
     expect(text).not.toContain('sk-ant-secret')
     expect(text).not.toContain('half-made cards')
     const { summary } = readBackup(text)
-    expect(summary).toEqual({ exportedAt: now, notes: 1, decks: 1, cards: 2, folders: 1 })
+    expect(summary).toEqual({ exportedAt: now, notes: 1, decks: 1, cards: 2, folders: 1, images: 0 })
   })
 
   it('restores the library exactly, keeping this device’s AI account', async () => {
@@ -57,5 +57,26 @@ describe('backup and restore', () => {
     expect(() => readBackup(JSON.stringify({ app: 'other', tables: {} }))).toThrow(/isn't a Quay backup/)
     expect(() => readBackup(JSON.stringify({ app: 'quay', format: 99, tables: {} }))).toThrow(/newer version/)
     expect(() => readBackup(JSON.stringify({ app: 'quay', format: 1, tables: { notes: 'oops' } }))).toThrow(/damaged/)
+  })
+
+  it('keeps the images in notes', async () => {
+    const bytes = new Uint8Array(70_000).map((_, i) => (i * 7) % 256)
+    await db.files.put({ id: 'img1', type: 'image/png', name: 'cell.png', size: bytes.length, data: new Blob([bytes], { type: 'image/png' }), createdAt: now })
+    const text = JSON.stringify(await createBackup('0.1.0', now))
+    expect(readBackup(text).summary.images).toBe(1)
+    await db.files.clear()
+    await restoreBackup(readBackup(text).backup)
+    const restored = await db.files.get('img1')
+    expect(restored?.type).toBe('image/png')
+    expect(new Uint8Array(await restored!.data.arrayBuffer())).toEqual(bytes)
+  })
+
+  it('still restores backups made before images were included', async () => {
+    await seed()
+    const old = JSON.parse(JSON.stringify(await createBackup('0.1.0', now)))
+    old.format = 1
+    delete old.tables.files
+    await restoreBackup(readBackup(JSON.stringify(old)).backup)
+    expect(await db.notes.count()).toBe(1)
   })
 })

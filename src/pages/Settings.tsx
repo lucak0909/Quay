@@ -284,7 +284,9 @@ function BackupSection() {
       {pending && (
         <Dialog title="Restore this backup?" onClose={() => setPending(null)}>
           <p className="text-sm">
-            It has {pending.summary.notes} {pending.summary.notes === 1 ? 'note' : 'notes'}, {pending.summary.decks}{' '}
+            It has {pending.summary.notes} {pending.summary.notes === 1 ? 'note' : 'notes'}
+            {pending.summary.images > 0 && ` (with ${pending.summary.images} ${pending.summary.images === 1 ? 'image' : 'images'})`},{' '}
+            {pending.summary.decks}{' '}
             {pending.summary.decks === 1 ? 'deck' : 'decks'} ({pending.summary.cards} cards) and {pending.summary.folders}{' '}
             {pending.summary.folders === 1 ? 'folder' : 'folders'}
             {pending.summary.exportedAt ? `, saved ${new Date(pending.summary.exportedAt).toLocaleString()}` : ''}.
