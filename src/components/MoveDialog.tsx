@@ -56,9 +56,9 @@ export default function MoveDialog({
   )
 }
 
-export function FolderIcon({ className }: { className: string }) {
+export function FolderIcon({ className, size = 'h-5 w-5' }: { className: string; size?: string }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={`h-5 w-5 shrink-0 fill-current ${className}`}>
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={`${size} shrink-0 fill-current ${className}`}>
       <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4l2 2h7A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" />
     </svg>
   )
