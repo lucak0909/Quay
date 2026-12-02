@@ -7,14 +7,18 @@ import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import 'katex/dist/katex.min.css'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import EquationEditor from './EquationEditor'
 import { EditorIcons, SLASH_ICONS } from './icons'
 import { NoteCodeBlock } from './codeBlock'
+import { NoteDrawing, registerDrawingEditor, type DrawingRequest } from './drawing'
 import { NoteImage } from './image'
 import { insertEquation, NoteMath, registerEquationEditor } from './math'
 import { Outline, zoomInfo } from './outline'
 import { SlashCommands, type SlashItem, type SlashState } from './slash'
+
+// The drawing editor is large, so it loads only when a drawing is opened.
+const DrawingEditor = lazy(() => import('./DrawingEditor'))
 
 // Rich-text editor that formats as you type, like RemNote or Markdown:
 // "# " heading, "1. " numbered list, "[ ] " checklist, "> " quote, **bold**, *italic*,
@@ -42,6 +46,8 @@ export default function NoteEditor({
   const [slash, setSlash] = useState<SlashState | null>(null)
   // Position of the equation being edited, if any.
   const [equation, setEquation] = useState<number | null>(null)
+  // The drawing being edited, if any.
+  const [drawing, setDrawing] = useState<DrawingRequest | null>(null)
   // A short message, e.g. when an image can't be added.
   const [notice, setNotice] = useState<string | null>(null)
   useEffect(() => {
@@ -93,6 +99,7 @@ export default function NoteEditor({
       NoteMath,
       NoteCodeBlock,
       NoteImage,
+      NoteDrawing,
       TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
       Outline.configure({ bulletsOn: () => live.holder.bullets }),
       SlashCommands.configure({ onState: setSlash, onKey: (event) => live.holder.slashKey?.(event) ?? false }),
@@ -131,7 +138,11 @@ export default function NoteEditor({
 
   useEffect(() => {
     registerEquationEditor(setEquation)
-    return () => registerEquationEditor(null)
+    registerDrawingEditor(setDrawing)
+    return () => {
+      registerEquationEditor(null)
+      registerDrawingEditor(null)
+    }
   }, [])
 
   return (
@@ -145,6 +156,11 @@ export default function NoteEditor({
         <div role="status" className="glass-thick fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl px-4 py-2.5 text-sm shadow-xl sm:bottom-6">
           {notice}
         </div>
+      )}
+      {editor && drawing && (
+        <Suspense fallback={<div className="fixed inset-0 z-[70] bg-white/70 dark:bg-black/50" aria-label="Opening the drawing" />}>
+          <DrawingEditor editor={editor} request={drawing} onClose={() => setDrawing(null)} />
+        </Suspense>
       )}
       {editor && equation !== null && <EquationEditor key={equation} editor={editor} pos={equation} onClose={() => setEquation(null)} />}
     </>

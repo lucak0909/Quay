@@ -767,3 +767,35 @@ body.is-dragging-line * {
     background: rgb(255 255 255 / 0.06);
   }
 }
+
+/* Drawings: an empty one waiting to be drawn, and the Edit / Draw on it button on images. */
+.note-editor .note-drawing-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.875rem;
+  border: 1.5px dashed var(--color-slate-300);
+  line-height: 1.2;
+  font-size: 0.9rem;
+  color: var(--color-slate-500);
+  cursor: pointer;
+}
+.note-editor .note-drawing-empty:hover {
+  border-color: var(--color-indigo-400);
+  color: var(--color-indigo-600);
+}
+.note-editor .note-image-bar .note-image-draw {
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--color-indigo-600);
+}
+@media (prefers-color-scheme: dark) {
+  .note-editor .note-drawing-empty {
+    border-color: var(--color-slate-600);
+    color: var(--color-slate-400);
+  }
+  .note-editor .note-image-bar .note-image-draw {
+    color: var(--color-indigo-300);
+  }
+}

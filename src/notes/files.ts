@@ -67,10 +67,12 @@ export async function saveImage(file: File): Promise<string> {
   return id
 }
 
-// Every image id a note's content refers to.
+// Every file a note's content refers to (images, and drawings with their pictures).
 export function fileIdsIn(content: JSONContent | undefined, into = new Set<string>()): Set<string> {
   if (!content) return into
-  if (content.type === 'image' && typeof content.attrs?.fileId === 'string') into.add(content.attrs.fileId)
+  if (content.type === 'image' || content.type === 'drawing') {
+    for (const key of ['fileId', 'sceneId']) if (typeof content.attrs?.[key] === 'string') into.add(content.attrs[key])
+  }
   for (const child of content.content ?? []) fileIdsIn(child, into)
   return into
 }

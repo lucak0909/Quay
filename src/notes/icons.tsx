@@ -6,6 +6,7 @@ import {
   Heading2,
   Heading3,
   Highlighter,
+  PenTool,
   ImageIcon,
   Italic,
   Link,
@@ -42,6 +43,7 @@ export const SLASH_ICONS: Record<SlashIcon, LucideIcon> = {
   divider: Minus,
   math: Sigma,
   image: ImageIcon,
+  drawing: PenTool,
 }
 
 export const EditorIcons = {
