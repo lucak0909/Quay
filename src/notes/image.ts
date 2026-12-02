@@ -43,7 +43,7 @@ export const NoteImage = Node.create({
   // Only Quay's own images: pictures pasted along with text from websites point at other
   // servers, which the app doesn't load from.
   parseHTML() {
-    return [{ tag: 'img[data-file-id]' }]
+    return [{ tag: 'img[data-file-id]:not([data-scene-id])' }]
   },
 
   renderHTML({ HTMLAttributes }) {
@@ -60,7 +60,7 @@ export const NoteImage = Node.create({
         (pos, width) =>
         ({ tr, state }) => {
           const node = state.doc.nodeAt(pos)
-          if (node?.type.name !== this.name) return false
+          if (node?.type.name !== this.name && node?.type.name !== 'drawing') return false
           tr.setNodeMarkup(pos, undefined, { ...node.attrs, width })
           return true
         },
