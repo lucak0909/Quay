@@ -20,5 +20,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Copied from node_modules by scripts/copy-drawing-fonts.mjs
+# Copied from node_modules by scripts/copy-assets.mjs
 public/excalidraw/
+public/pdfjs/

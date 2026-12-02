@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-drawing-fonts.mjs",
+    "predev": "node scripts/copy-assets.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-drawing-fonts.mjs",
+    "prebuild": "node scripts/copy-assets.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -43,6 +43,7 @@
     "lowlight": "^3.3.0",
     "lucide-react": "^1.81.0",
     "openai": "^7.64.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"

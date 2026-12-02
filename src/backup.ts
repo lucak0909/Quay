@@ -21,7 +21,7 @@ function fromBase64(text: string, type: string): Blob {
 const TABLES = ['folders', 'notes', 'decks', 'cards', 'reviews', 'spend', 'appSettings', 'files'] as const
 type TableName = (typeof TABLES)[number]
 // Settings that only make sense on this device right now.
-const SKIP_SETTINGS = new Set(['generateDraft'])
+const SKIP_SETTINGS = new Set(['generateDraft', 'generateFromPdf'])
 
 // 2: adds the images in notes ("files", with each image as base64 text).
 export const BACKUP_FORMAT = 2
