@@ -61,6 +61,7 @@ const SHORTCUTS: [string, string][] = [
   ['**bold**  *italic*', 'Bold and italic'],
   ['==text==', 'Highlight'],
   ['`code`', 'Inline code'],
+  ['$$x^2$$', 'Equation (click it to edit)'],
   ['Ctrl+B / I / U / E', 'Bold, italic, underline, code'],
   ['Ctrl+Z / Ctrl+Shift+Z', 'Undo and redo'],
 ]

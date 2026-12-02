@@ -521,3 +521,43 @@ body.is-dragging-line * {
   border: 2px solid var(--color-indigo-500);
   background: white;
 }
+/* Equations inside a line: drawn by KaTeX, click to edit. */
+.note-editor [data-type="inline-math"] {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+.note-editor [data-type="inline-math"]:hover {
+  background: rgb(99 102 241 / 0.08);
+}
+.note-editor [data-type="inline-math"].ProseMirror-selectednode {
+  outline: none;
+  background: rgb(99 102 241 / 0.14);
+  box-shadow: 0 0 0 2px rgb(99 102 241 / 0.45);
+}
+/* A new, still empty equation. */
+.note-editor [data-type="inline-math"]:empty::before {
+  content: "Equation";
+  font-size: 0.85em;
+  font-style: italic;
+  color: var(--color-slate-400);
+}
+.note-editor .inline-math-error {
+  color: var(--color-red-600);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+}
+@media (prefers-color-scheme: dark) {
+  .note-editor [data-type="inline-math"]:hover {
+    background: rgb(129 140 248 / 0.14);
+  }
+  .note-editor [data-type="inline-math"].ProseMirror-selectednode {
+    background: rgb(129 140 248 / 0.2);
+  }
+  .note-editor .inline-math-error {
+    color: var(--color-red-300);
+  }
+}

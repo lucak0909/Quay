@@ -15,6 +15,7 @@ import {
   Pilcrow,
   Quote,
   Rows3,
+  Sigma,
   SquareCode,
   Strikethrough,
   Table,
@@ -38,6 +39,7 @@ export const SLASH_ICONS: Record<SlashIcon, LucideIcon> = {
   table: Table,
   code: SquareCode,
   divider: Minus,
+  math: Sigma,
 }
 
 export const EditorIcons = {
@@ -48,6 +50,7 @@ export const EditorIcons = {
   Highlighter,
   Code,
   Link,
+  Sigma,
   Rows3,
   Columns3,
   TableProperties,

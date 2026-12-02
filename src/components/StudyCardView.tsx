@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { btn } from '../ui'
+import MathText from './MathText'
 
 export interface Answer {
   label: string
@@ -55,8 +56,14 @@ export default function StudyCardView({ front, back, revealed, onReveal, answers
   return (
     <div className="space-y-4">
       <div className="glass min-h-56 space-y-4 rounded-[32px] p-8 text-xl leading-relaxed">
-        <p className="whitespace-pre-wrap font-medium">{front}</p>
-        {revealed && <p className="whitespace-pre-wrap border-t border-black/[.06] pt-4 dark:border-white/10">{back}</p>}
+        <p className="whitespace-pre-wrap font-medium">
+          <MathText text={front} />
+        </p>
+        {revealed && (
+          <p className="whitespace-pre-wrap border-t border-black/[.06] pt-4 dark:border-white/10">
+            <MathText text={back} />
+          </p>
+        )}
       </div>
       {revealed ? (
         <div className={`grid gap-2 ${answers.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2'}`}>
