@@ -561,3 +561,94 @@ body.is-dragging-line * {
     color: var(--color-red-300);
   }
 }
+
+/* Code blocks: a language picker and copy button in the corner, and syntax colours. */
+.note-editor .code-block-bar {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  opacity: 0.55;
+  transition: opacity 120ms;
+}
+.note-editor .code-block:hover .code-block-bar,
+.note-editor .code-block-bar:focus-within {
+  opacity: 1;
+}
+.note-editor .code-block-bar select,
+.note-editor .code-block-bar button {
+  @apply cursor-pointer rounded-lg border border-transparent bg-transparent px-1.5 py-0.5 text-slate-500 outline-none hover:border-black/10 hover:bg-white/80 hover:text-slate-800 focus-visible:border-indigo-300 dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/10 dark:hover:text-white;
+}
+.note-editor .code-block-bar select {
+  text-align-last: right;
+}
+.note-editor .code-block-bar select option {
+  @apply bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100;
+}
+.note-editor .code-block pre {
+  padding-top: 2.1rem;
+}
+
+.note-editor pre .hljs-comment,
+.note-editor pre .hljs-quote { color: #6b7280; font-style: italic; }
+.note-editor pre .hljs-keyword,
+.note-editor pre .hljs-selector-tag,
+.note-editor pre .hljs-literal,
+.note-editor pre .hljs-doctag { color: #7c3aed; }
+.note-editor pre .hljs-string,
+.note-editor pre .hljs-regexp,
+.note-editor pre .hljs-addition { color: #047857; }
+.note-editor pre .hljs-number,
+.note-editor pre .hljs-symbol,
+.note-editor pre .hljs-bullet { color: #c2410c; }
+.note-editor pre .hljs-title,
+.note-editor pre .hljs-section,
+.note-editor pre .hljs-title.function_ { color: #2563eb; }
+.note-editor pre .hljs-built_in,
+.note-editor pre .hljs-type,
+.note-editor pre .hljs-title.class_ { color: #0e7490; }
+.note-editor pre .hljs-attr,
+.note-editor pre .hljs-attribute,
+.note-editor pre .hljs-variable,
+.note-editor pre .hljs-template-variable,
+.note-editor pre .hljs-name,
+.note-editor pre .hljs-selector-class,
+.note-editor pre .hljs-selector-id { color: #be185d; }
+.note-editor pre .hljs-meta { color: #64748b; }
+.note-editor pre .hljs-deletion { color: #b91c1c; }
+.note-editor pre .hljs-emphasis { font-style: italic; }
+.note-editor pre .hljs-strong { font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .note-editor pre .hljs-comment,
+  .note-editor pre .hljs-quote { color: #8b93a3; }
+  .note-editor pre .hljs-keyword,
+  .note-editor pre .hljs-selector-tag,
+  .note-editor pre .hljs-literal,
+  .note-editor pre .hljs-doctag { color: #c4b5fd; }
+  .note-editor pre .hljs-string,
+  .note-editor pre .hljs-regexp,
+  .note-editor pre .hljs-addition { color: #86efac; }
+  .note-editor pre .hljs-number,
+  .note-editor pre .hljs-symbol,
+  .note-editor pre .hljs-bullet { color: #fdba74; }
+  .note-editor pre .hljs-title,
+  .note-editor pre .hljs-section,
+  .note-editor pre .hljs-title.function_ { color: #93c5fd; }
+  .note-editor pre .hljs-built_in,
+  .note-editor pre .hljs-type,
+  .note-editor pre .hljs-title.class_ { color: #67e8f9; }
+  .note-editor pre .hljs-attr,
+  .note-editor pre .hljs-attribute,
+  .note-editor pre .hljs-variable,
+  .note-editor pre .hljs-template-variable,
+  .note-editor pre .hljs-name,
+  .note-editor pre .hljs-selector-class,
+  .note-editor pre .hljs-selector-id { color: #f9a8d4; }
+  .note-editor pre .hljs-meta { color: #94a3b8; }
+  .note-editor pre .hljs-deletion { color: #fca5a5; }
+}

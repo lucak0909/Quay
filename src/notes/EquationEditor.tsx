@@ -127,8 +127,10 @@ export default function EquationEditor({ editor, pos, onClose }: { editor: Edito
   function finish(remove = false) {
     if (done.current) return
     done.current = true
-    if (remove || latex.trim() === '') editor.chain().focus().deleteInlineMath({ pos }).run()
-    else editor.chain().focus().setTextSelection(pos + 1).run()
+    if (remove || latex.trim() === '') editor.commands.deleteInlineMath({ pos })
+    else editor.commands.setTextSelection(pos + 1)
+    // Focus straight away (Tiptap's focus command waits a frame, so fast typing would be lost).
+    editor.view.focus()
     onClose()
   }
 

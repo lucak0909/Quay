@@ -38,6 +38,7 @@ export const NoteMath = InlineMath.extend({
 export function insertEquation(editor: Editor, range?: Range) {
   const { from, to } = range ?? editor.state.selection
   const latex = range ? '' : editor.state.doc.textBetween(from, to, ' ').trim()
-  editor.chain().focus().insertContentAt({ from, to }, { type: 'inlineMath', attrs: { latex } }).run()
+  // No editor focus here: the equation editor takes the focus next.
+  editor.commands.insertContentAt({ from, to }, { type: 'inlineMath', attrs: { latex } })
   openEquation?.(from)
 }

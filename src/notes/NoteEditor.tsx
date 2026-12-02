@@ -10,6 +10,7 @@ import 'katex/dist/katex.min.css'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import EquationEditor from './EquationEditor'
 import { EditorIcons, SLASH_ICONS } from './icons'
+import { NoteCodeBlock } from './codeBlock'
 import { insertEquation, NoteMath, registerEquationEditor } from './math'
 import { Outline, zoomInfo } from './outline'
 import { SlashCommands, type SlashItem, type SlashState } from './slash'
@@ -64,6 +65,8 @@ export default function NoteEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
+        // Replaced by a code block with colouring and a language picker.
+        codeBlock: false,
         link: { openOnClick: false, autolink: true },
         // Keep an empty line after tables, lists and code (so you can get out of them), not after text or headings.
         trailingNode: { notAfter: ['paragraph', 'heading'] },
@@ -72,6 +75,7 @@ export default function NoteEditor({
       TaskItem.configure({ nested: true }),
       Highlight,
       NoteMath,
+      NoteCodeBlock,
       TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
       Outline.configure({ bulletsOn: () => live.holder.bullets }),
       SlashCommands.configure({ onState: setSlash, onKey: (event) => live.holder.slashKey?.(event) ?? false }),
