@@ -4,6 +4,7 @@ import { useMonthSpend } from './cost/ledger'
 import { SidebarIcon } from './components/icons'
 import { navItems } from './components/nav'
 import Sidebar from './components/Sidebar'
+import UpdateBanner from './components/UpdateBanner'
 import { formatUsd } from './cost/pricing'
 
 const SIDEBAR_KEY = 'quay:sidebar'
@@ -92,6 +93,8 @@ export default function App() {
           )}
         </nav>
       </header>
+
+      <UpdateBanner />
 
       <div className={sidebar ? 'lg:pl-[276px]' : ''}>
         <main
