@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useParams } from 'react-router-dom'
+import MathText from '../components/MathText'
 import { db } from '../db'
 import { folderPath } from '../folders/tree'
 import { countDue, DEFAULT_LIMITS, endOfDay, readiness, startOfDay, totalDue } from '../srs/queue'
@@ -151,8 +152,12 @@ export default function DeckView() {
         {cards.map((c) => (
           <li key={c.id} className={`${panel} flex items-start justify-between gap-4`}>
             <div className="space-y-1 text-sm">
-              <p className="font-medium">{c.front}</p>
-              <p className={muted}>{c.back}</p>
+              <p className="font-medium">
+                <MathText text={c.front} />
+              </p>
+              <p className={muted}>
+                <MathText text={c.back} />
+              </p>
             </div>
             <button type="button" className={btnDanger} onClick={() => db.cards.delete(c.id)}>
               Delete

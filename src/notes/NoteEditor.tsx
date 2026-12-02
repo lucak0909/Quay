@@ -6,14 +6,18 @@ import { EditorContent, useEditor, useEditorState, type Editor, type JSONContent
 import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import { ChevronDown, ChevronRight } from 'lucide-react'
+import 'katex/dist/katex.min.css'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import EquationEditor from './EquationEditor'
 import { EditorIcons, SLASH_ICONS } from './icons'
+import { NoteCodeBlock } from './codeBlock'
+import { insertEquation, NoteMath, registerEquationEditor } from './math'
 import { Outline, zoomInfo } from './outline'
 import { SlashCommands, type SlashItem, type SlashState } from './slash'
 
 // Rich-text editor that formats as you type, like RemNote or Markdown:
 // "# " heading, "1. " numbered list, "[ ] " checklist, "> " quote, **bold**, *italic*,
-// `code`, ==highlight==, ~~strike~~, "---" line, ``` code block. Every line is a bullet
+// `code`, ==highlight==, ~~strike~~, $$equation$$, "---" line, ``` code block. Every line is a bullet
 // (unless turned off); Tab / Shift+Tab indent, lines with children collapse, "/" opens a
 // block menu, selecting text shows a formatting bar, and inside a table a table bar.
 export default function NoteEditor({
@@ -35,6 +39,8 @@ export default function NoteEditor({
   onExitTop?: () => void
 }) {
   const [slash, setSlash] = useState<SlashState | null>(null)
+  // Position of the equation being edited, if any.
+  const [equation, setEquation] = useState<number | null>(null)
   // Plain holders the editor's extensions read from (created once; not React state).
   const [live] = useState(() => {
     const holder = {
@@ -59,6 +65,8 @@ export default function NoteEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
+        // Replaced by a code block with colouring and a language picker.
+        codeBlock: false,
         link: { openOnClick: false, autolink: true },
         // Keep an empty line after tables, lists and code (so you can get out of them), not after text or headings.
         trailingNode: { notAfter: ['paragraph', 'heading'] },
@@ -66,6 +74,8 @@ export default function NoteEditor({
       TaskList,
       TaskItem.configure({ nested: true }),
       Highlight,
+      NoteMath,
+      NoteCodeBlock,
       TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
       Outline.configure({ bulletsOn: () => live.holder.bullets }),
       SlashCommands.configure({ onState: setSlash, onKey: (event) => live.holder.slashKey?.(event) ?? false }),
@@ -102,6 +112,11 @@ export default function NoteEditor({
     if (editor) onReady?.(editor)
   }, [editor, onReady])
 
+  useEffect(() => {
+    registerEquationEditor(setEquation)
+    return () => registerEquationEditor(null)
+  }, [])
+
   return (
     <>
       {editor && <ZoomBar editor={editor} title={title} />}
@@ -109,6 +124,7 @@ export default function NoteEditor({
       {editor && <FormatBar editor={editor} bullets={bullets} />}
       {editor && <TableBar editor={editor} />}
       {slash && <SlashMenu key={slash.query} state={slash} register={live.register} />}
+      {editor && equation !== null && <EquationEditor key={equation} editor={editor} pos={equation} onClose={() => setEquation(null)} />}
     </>
   )
 }
@@ -244,6 +260,16 @@ function FormatBar({ editor, bullets }: { editor: Editor; bullets: boolean }) {
             </button>
           ))}
           <Divider />
+          <button
+            type="button"
+            aria-label="Equation"
+            title="Turn into an equation"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => insertEquation(editor)}
+            className={barButton()}
+          >
+            <EditorIcons.Sigma className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+          </button>
           <button
             type="button"
             aria-label="Link"

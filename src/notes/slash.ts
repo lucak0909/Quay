@@ -1,10 +1,11 @@
 import { Extension, type Editor, type Range } from '@tiptap/core'
 import Suggestion, { type SuggestionProps } from '@tiptap/suggestion'
+import { insertEquation } from './math'
 
 // Typing "/" opens a menu of blocks to insert, so formatting is discoverable
 // without knowing the Markdown shortcuts (which still work and are shown as hints).
 
-export type SlashIcon = 'text' | 'h1' | 'h2' | 'h3' | 'bullet' | 'numbered' | 'check' | 'quote' | 'table' | 'code' | 'divider'
+export type SlashIcon = 'text' | 'h1' | 'h2' | 'h3' | 'bullet' | 'numbered' | 'check' | 'quote' | 'table' | 'code' | 'divider' | 'math'
 
 export interface SlashItem {
   title: string
@@ -50,6 +51,15 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: '',
     keywords: 'grid columns rows',
     run: (e, r) => chain(e, r).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+  },
+  {
+    title: 'Equation',
+    description: 'Maths, with buttons for fractions and symbols',
+    group: 'Insert',
+    icon: 'math',
+    hint: '$$',
+    keywords: 'math maths formula latex fraction',
+    run: (e, r) => insertEquation(e, r),
   },
   { title: 'Code block', description: 'Code or anything monospaced', group: 'Insert', icon: 'code', hint: '```', keywords: 'code pre programming', run: (e, r) => chain(e, r).toggleCodeBlock().run() },
   { title: 'Divider', description: 'A line between sections', group: 'Insert', icon: 'divider', hint: '---', keywords: 'hr line separator rule', run: (e, r) => chain(e, r).setHorizontalRule().run() },
