@@ -13,6 +13,7 @@ import { costUsd, formatUsd, priceFor } from '../cost/pricing'
 import { db } from '../db'
 import { flattenTree } from '../folders/tree'
 import { loadAdapter } from '../providers'
+import { PDF_HANDOFF_KEY } from '../notes/pdf/handoff'
 import { friendlyError, mayHaveBeenBilled, type FriendlyError } from '../providers/errors'
 import { saveProviderSettings, useActiveProvider, useLimits } from '../settings'
 import { btn, btnDanger, btnSecondary, input, link, muted, panel, warnBox , title } from '../ui'
@@ -37,6 +38,13 @@ interface SavedDraft {
 }
 
 type Status = { kind: 'idle' } | { kind: 'confirming' } | { kind: 'pending' } | { kind: 'error'; error: FriendlyError }
+
+// The pages a PDF's reader handed over, shaped like a note. Kept (until the next PDF replaces them)
+// so they're still here after, say, connecting an AI account first.
+async function takePdfPages(): Promise<{ text: string; name: string; folderId?: string } | undefined> {
+  const row = await db.appSettings.get(PDF_HANDOFF_KEY)
+  return row ? JSON.parse(row.value) : undefined
+}
 
 export default function Generate() {
   const active = useActiveProvider()
@@ -70,9 +78,11 @@ export default function Generate() {
 
   // Unsaved cards were paid for, so they survive navigation and reloads.
   // Opened from a note ("Make cards"): start from that note, unless there are unsaved cards to deal with first.
+  // Opened from a PDF's reader: start from the text of the pages chosen there.
   const noteId = params.get('note')
+  const fromPdf = params.get('from') === 'pdf'
   useEffect(() => {
-    Promise.all([db.appSettings.get(DRAFT_KEY), noteId ? db.notes.get(noteId) : undefined]).then(([row, note]) => {
+    Promise.all([db.appSettings.get(DRAFT_KEY), noteId ? db.notes.get(noteId) : fromPdf ? takePdfPages() : undefined]).then(([row, note]) => {
       const saved = row ? (JSON.parse(row.value) as SavedDraft) : undefined
       if (note && !saved?.drafts.length) {
         setNotes(note.text)
@@ -90,7 +100,7 @@ export default function Generate() {
       }
       setLoaded(true)
     })
-  }, [noteId])
+  }, [noteId, fromPdf])
 
   useEffect(() => {
     if (!loaded) return

@@ -799,3 +799,116 @@ body.is-dragging-line * {
     color: var(--color-indigo-300);
   }
 }
+
+/* PDFs in notes: a bar with the name and actions, a scrollable view of the pages, a handle to resize. */
+.note-editor .note-pdf {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0.25rem 0;
+  vertical-align: top;
+  line-height: 1.4;
+  border-radius: 1rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  background: rgb(241 245 249 / 0.7);
+  overflow: hidden;
+}
+.note-editor .note-pdf.is-selected {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
+.note-editor .note-pdf-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem 0.45rem 0.8rem;
+  font-size: 0.875rem;
+  background: rgb(255 255 255 / 0.85);
+  border-bottom: 1px solid rgb(15 23 42 / 0.06);
+}
+.note-editor .note-pdf-body {
+  display: block;
+  user-select: none;
+}
+.note-editor .note-pdf-handle {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 3rem;
+  height: 0.6rem;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.note-editor .note-pdf-handle::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: 0.2rem;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-slate-400);
+}
+.note-editor .note-pdf-ref button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0 0.1rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.35rem;
+  vertical-align: 0.1em;
+  color: var(--color-indigo-700);
+  background: rgb(99 102 241 / 0.1);
+}
+.note-editor .note-pdf-ref button:hover {
+  background: rgb(99 102 241 / 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  .note-editor .note-pdf {
+    border-color: rgb(255 255 255 / 0.1);
+    background: rgb(2 6 23 / 0.5);
+  }
+  .note-editor .note-pdf-bar {
+    background: rgb(30 34 52 / 0.9);
+    border-color: rgb(255 255 255 / 0.08);
+  }
+  .note-editor .note-pdf-ref button {
+    color: var(--color-indigo-200);
+    background: rgb(129 140 248 / 0.16);
+  }
+}
+
+/* Marks on PDF pages. */
+.pdf-mark {
+  position: absolute;
+  border-radius: 2px;
+}
+.pdf-mark-highlight {
+  background: var(--mark-fill);
+  mix-blend-mode: multiply;
+}
+.pdf-mark-underline {
+  border-bottom: 2px solid var(--mark-line);
+}
+.pdf-mark-strike {
+  background: linear-gradient(transparent calc(50% - 1px), var(--mark-line) calc(50% - 1px), var(--mark-line) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.pdf-mark.is-active {
+  outline: 2px solid var(--mark-line);
+  outline-offset: 1px;
+}
+.pdf-comment-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-indigo-500);
+  box-shadow: 0 0 0 2px white;
+}
+.pdf-page .textLayer ::selection {
+  background: rgb(99 102 241 / 0.3);
+}

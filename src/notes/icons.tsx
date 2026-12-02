@@ -5,6 +5,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  FileText,
   Highlighter,
   PenTool,
   ImageIcon,
@@ -44,6 +45,7 @@ export const SLASH_ICONS: Record<SlashIcon, LucideIcon> = {
   math: Sigma,
   image: ImageIcon,
   drawing: PenTool,
+  pdf: FileText,
 }
 
 export const EditorIcons = {

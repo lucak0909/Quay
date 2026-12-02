@@ -13,12 +13,15 @@ import { EditorIcons, SLASH_ICONS } from './icons'
 import { NoteCodeBlock } from './codeBlock'
 import { NoteDrawing, registerDrawingEditor, type DrawingRequest } from './drawing'
 import { NoteImage } from './image'
+import { NotePdf, PdfRef, registerPdfReader, type PdfRequest } from './pdf/pdf'
 import { insertEquation, NoteMath, registerEquationEditor } from './math'
 import { Outline, zoomInfo } from './outline'
 import { SlashCommands, type SlashItem, type SlashState } from './slash'
 
 // The drawing editor is large, so it loads only when a drawing is opened.
 const DrawingEditor = lazy(() => import('./DrawingEditor'))
+// Likewise the PDF reader.
+const PdfReader = lazy(() => import('./pdf/PdfReader'))
 
 // Rich-text editor that formats as you type, like RemNote or Markdown:
 // "# " heading, "1. " numbered list, "[ ] " checklist, "> " quote, **bold**, *italic*,
@@ -48,6 +51,8 @@ export default function NoteEditor({
   const [equation, setEquation] = useState<number | null>(null)
   // The drawing being edited, if any.
   const [drawing, setDrawing] = useState<DrawingRequest | null>(null)
+  // The PDF open in the reader, if any.
+  const [reading, setReading] = useState<PdfRequest | null>(null)
   // A short message, e.g. when an image can't be added.
   const [notice, setNotice] = useState<string | null>(null)
   useEffect(() => {
@@ -100,6 +105,8 @@ export default function NoteEditor({
       NoteCodeBlock,
       NoteImage,
       NoteDrawing,
+      NotePdf,
+      PdfRef,
       TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
       Outline.configure({ bulletsOn: () => live.holder.bullets }),
       SlashCommands.configure({ onState: setSlash, onKey: (event) => live.holder.slashKey?.(event) ?? false }),
@@ -139,7 +146,9 @@ export default function NoteEditor({
   useEffect(() => {
     registerEquationEditor(setEquation)
     registerDrawingEditor(setDrawing)
+    registerPdfReader(setReading)
     return () => {
+      registerPdfReader(null)
       registerEquationEditor(null)
       registerDrawingEditor(null)
     }
@@ -156,6 +165,11 @@ export default function NoteEditor({
         <div role="status" className="glass-thick fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl px-4 py-2.5 text-sm shadow-xl sm:bottom-6">
           {notice}
         </div>
+      )}
+      {editor && reading && (
+        <Suspense fallback={<div className="fixed inset-0 z-[70] bg-slate-100/80 dark:bg-slate-950/80" aria-label="Opening the PDF" />}>
+          <PdfReader key={reading.pdfId + (reading.markId ?? '') + (reading.page ?? '')} editor={editor} request={reading} onClose={() => setReading(null)} />
+        </Suspense>
       )}
       {editor && drawing && (
         <Suspense fallback={<div className="fixed inset-0 z-[70] bg-white/70 dark:bg-black/50" aria-label="Opening the drawing" />}>
